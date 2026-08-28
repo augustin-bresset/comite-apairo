@@ -51,29 +51,51 @@ Tout tient dans `index.html` :
   directement sur son profil.
 - **Crypto** : `crypto.subtle` (SHA-256), disponible uniquement en HTTPS.
 
-## Héberger sur GitHub Pages ?
+## Héberger sur GitHub Pages (avec Supabase)
 
-Possible, avec deux réserves importantes :
+Le fichier `index.html` embarque un **double adaptateur de stockage** :
 
-1. **Le mot de passe « local » fonctionne** : la vérification des codes se fait entièrement
-   dans le navigateur contre des hash embarqués, et GitHub Pages sert en HTTPS donc
-   `crypto.subtle` marche. MAIS le dépôt et la page étant publics, n'importe qui peut lire
-   le code source (il y verra les *hash*, pas les codes). Un visiteur déterminé peut
-   contourner la porte via la console : ce verrou filtre les curieux, pas les attaquants.
-   Ne jamais y mettre de données sensibles.
-2. **Pas de sauvegarde partagée** : GitHub Pages est purement statique — la page ne peut
-   pas se republier elle-même. Les votes ne seraient donc pas enregistrés (le site
-   affiche alors un bandeau « Aperçu local »). Pour une version GitHub Pages pleinement
-   fonctionnelle, il faut brancher un petit backend (Supabase, Firebase, ou un simple
-   endpoint type Val Town) à la place de la fonction `saveNow()`.
+- ouvert comme Artifact sur claude.ai → la page se republie elle-même (comportement
+  historique, rien à configurer) ;
+- ouvert n'importe où ailleurs (GitHub Pages, un simple `python3 -m http.server`…) →
+  l'état partagé vit dans une table **Supabase** : lecture au chargement, écriture avec
+  détection de conflit (compare-and-set sur un numéro de version), et synchronisation
+  des autres visiteurs par sondage toutes les 7 s.
 
-Déploiement (une fois un backend branché, ou pour une démo statique) :
+### Mise en place (5 minutes)
 
-```bash
-gh repo create comite-apero --public --source=. --push
-gh api repos/{owner}/comite-apero/pages -X POST -f 'source[branch]=main' -f 'source[path]=/'
-# → https://<votre-login>.github.io/comite-apero/
-```
+1. Créer un projet sur [supabase.com](https://supabase.com) (offre gratuite).
+2. Ouvrir **SQL Editor** → coller le contenu de `supabase-schema.sql` → **Run**.
+   Cela crée la table `apero_state` avec l'état actuel du site en donnée initiale.
+3. Dans **Project Settings → API**, copier l'**URL du projet** et la clé **anon
+   (public)**, puis les renseigner en haut du script dans `index.html` :
+
+   ```js
+   var SUPABASE = {
+     url: 'https://xxxxxxxx.supabase.co',
+     anonKey: 'eyJ…'
+   };
+   ```
+
+4. Déployer :
+
+   ```bash
+   gh repo create comite-apero --public --source=. --push
+   gh api repos/{owner}/comite-apero/pages -X POST -f 'source[branch]=main' -f 'source[path]=/'
+   # → https://<votre-login>.github.io/comite-apero/
+   ```
+
+### À savoir
+
+- La clé anon est **publique par design** (elle finit dans le HTML servi) ; ce qui
+  protège la base, ce sont les policies RLS. Ici elles autorisent lecture + mise à jour
+  à quiconque possède l'URL + la clé : c'est le même niveau de confiance que la porte à
+  code — ça filtre les curieux, pas un attaquant motivé. Aucune donnée sensible.
+- La vérification des codes (accès et noms) reste 100 % navigateur contre des hash
+  SHA-256 ; GitHub Pages est en HTTPS donc `crypto.subtle` fonctionne.
+- L'instance claude.ai et l'instance GitHub Pages ont des **données séparées** (la CSP
+  des artifacts interdit les appels réseau externes, donc l'artifact ne peut pas parler
+  à Supabase). Choisir l'une comme QG officiel.
 
 ## Version de référence
 

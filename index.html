@@ -856,6 +856,15 @@
   var STATE_RE = /(<script type="application\/json" id="app-state">)[\s\S]*?(<\/script>)/;
   var SESSION_KEY = 'comite-apero-session';
 
+  // Hors claude.ai (ex : GitHub Pages), l'état partagé vit dans Supabase.
+  // Renseigner l'URL du projet et la clé anon (publique par design, la
+  // protection vient des policies RLS) — vides = mode aperçu local.
+  var SUPABASE = {
+    url: '',      // ex : https://abcdefgh.supabase.co
+    anonKey: ''
+  };
+  var sb = { version: null, ready: false, error: false, polling: false };
+
   var PRISTINE = null;      // canonical source of this page, fetched from its own URL
   var artifactNs = null;
   var capResolved = false;
@@ -873,14 +882,17 @@
   }
   fetchPristine().then(function (t) { PRISTINE = t; });
 
+  var sbConfigured = SUPABASE.url && SUPABASE.anonKey;
+
   if (window.claude && typeof window.claude.use === 'function') {
     window.claude.use('artifact').then(function (ns) {
       artifactNs = ns;
       capResolved = true;
-      render();
+      if (!ns && sbConfigured) initSupabase(); else render();
     });
   } else {
     capResolved = true;
+    if (sbConfigured) initSupabase();
   }
 
   function loadSession() {
@@ -1092,9 +1104,12 @@
 
   function saveNow() {
     if (saving) { dirty = true; return; }
-    if (!artifactNs || readOnly) return;
-    dirty = false;
+    if (readOnly) return;
+    if (artifactNs) { dirty = false; artifactPublish(); }
+    else if (sb.ready) { dirty = false; sbSave(); }
+  }
 
+  function artifactPublish() {
     var doPublish = function () {
       if (!PRISTINE) {
         document.getElementById('save-chip').classList.remove('show');
@@ -1116,6 +1131,93 @@
 
     if (PRISTINE) { doPublish(); }
     else { fetchPristine().then(function (t) { PRISTINE = t; doPublish(); }); }
+  }
+
+  /* ---------- saving (Supabase, hors claude.ai) ---------- */
+
+  function sbHeaders(extra) {
+    var h = {
+      'apikey': SUPABASE.anonKey,
+      'Authorization': 'Bearer ' + SUPABASE.anonKey,
+      'Content-Type': 'application/json'
+    };
+    if (extra) { Object.keys(extra).forEach(function (k) { h[k] = extra[k]; }); }
+    return h;
+  }
+
+  function sbFetchState() {
+    return fetch(SUPABASE.url + '/rest/v1/apero_state?id=eq.1&select=state,version', { headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)); })
+      .then(function (rows) {
+        if (!rows.length) throw new Error('table vide — lancer supabase-schema.sql');
+        return rows[0];
+      });
+  }
+
+  function initSupabase() {
+    sbFetchState().then(function (row) {
+      state = row.state;
+      sb.version = row.version;
+      sb.ready = true;
+      render();
+    }).catch(function () {
+      sb.error = true;
+      render();
+      toast('Connexion Supabase impossible — votes non enregistrés.', true);
+    });
+    setInterval(sbPoll, 7000);
+  }
+
+  function sbPoll() {
+    if (!sb.ready || sb.polling || saving || dirty) return;
+    sb.polling = true;
+    fetch(SUPABASE.url + '/rest/v1/apero_state?id=eq.1&select=version', { headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (rows.length && rows[0].version !== sb.version) {
+          return sbFetchState().then(function (row) {
+            state = row.state;
+            sb.version = row.version;
+            render();
+          });
+        }
+      })
+      .catch(function () {})
+      .then(function () { sb.polling = false; });
+  }
+
+  function sbSave() {
+    saving = true;
+    var nextV = sb.version + 1;
+    fetch(SUPABASE.url + '/rest/v1/apero_state?id=eq.1&version=eq.' + sb.version, {
+      method: 'PATCH',
+      headers: sbHeaders({ 'Prefer': 'return=representation' }),
+      body: JSON.stringify({ state: state, version: nextV })
+    })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)); })
+      .then(function (rows) {
+        saving = false;
+        if (rows.length) {
+          sb.version = nextV;
+          document.getElementById('save-chip').classList.remove('show');
+          if (dirty) markDirty();
+        } else {
+          // quelqu'un a écrit entre-temps : la vérité du serveur l'emporte
+          dirty = false;
+          toast('Quelqu’un a voté en même temps — synchronisation…');
+          return sbFetchState().then(function (row) {
+            state = row.state;
+            sb.version = row.version;
+            document.getElementById('save-chip').classList.remove('show');
+            render();
+          });
+        }
+      })
+      .catch(function () {
+        saving = false;
+        document.getElementById('save-chip').classList.remove('show');
+        toast('Impossible d’enregistrer pour le moment.', true);
+      });
   }
 
   /* ---------- computed ---------- */
@@ -1162,7 +1264,7 @@
     var bannerHtml = '';
     if (readOnly) {
       bannerHtml = '<div class="banner">Lecture seule — demande le lien en mode édition pour voter.</div>';
-    } else if (capResolved && !artifactNs) {
+    } else if (capResolved && !artifactNs && (!sbConfigured || sb.error)) {
       bannerHtml = '<div class="banner">Aperçu local — les votes ne seront pas enregistrés ici.</div>';
     }
 
