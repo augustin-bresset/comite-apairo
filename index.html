@@ -171,7 +171,7 @@
   }
   .input::placeholder { color: var(--dim); opacity: .8; }
   .input:focus { border-color: var(--spritz); outline: none; }
-  .input[type="date"] { color-scheme: dark; }
+  .input[type="date"], .input[type="time"] { color-scheme: dark; }
 
   label.field {
     display: block;
@@ -844,7 +844,7 @@
 <div id="toast-root" aria-live="polite"></div>
 <div id="modal-root"></div>
 
-<script type="application/json" id="app-state">{"v":2,"groups":[{"id":"g-bm","name":"Bières & Maths","tagline":"La preuve par l'apéro.","stamp":"QG Bières & Maths","gateSalt":"porte-bm","gateHash":"35f97ae3a8ae3e86f4c8d927c13743d34b1641c58cc63a2e55c94c32fa73cce9","maxSeats":12,"accent":"#ffbf47","accent2":"#8fd0ff","glyphs":["π","∑","∫","√","∞","≠","φ","ε"],"members":[{"id":"mf6fd917c20c2","name":"Gauguss","salt":"7fb7ef84b796","passHash":"532ec4c0827891516c1f0ade39408f78515bc8caa09d36348995162968f23703","color":0,"joinedAt":"2026-08-27"}],"savedBars":[{"name":"le mousk","addedBy":"mf6fd917c20c2"}],"verres":[{"id":"v82bfcb13886f","title":"Le retour du TONTONN","date":"2026-09-04","createdBy":"mf6fd917c20c2","going":["mf6fd917c20c2"],"slots":[{"id":"s0","label":"18h00","votes":[]},{"id":"s1","label":"18h30","votes":[]},{"id":"s2","label":"19h00","votes":[]},{"id":"s3","label":"19h30","votes":[]},{"id":"s4","label":"20h00","votes":[]},{"id":"s5","label":"20h30","votes":[]},{"id":"s6","label":"21h00","votes":[]},{"id":"s7","label":"22h et +","votes":[]}],"zones":{"z1":["mf6fd917c20c2"],"z2":["mf6fd917c20c2"]},"bars":[{"id":"bc4eff6a6a729","name":"le mousk","addedBy":"mf6fd917c20c2","votes":[]}]}]},{"id":"g-comite","name":"Le Comité","tagline":"La démocratie liquide, au sens propre.","stamp":"Accès limité","gateSalt":"porte","gateHash":"c5b29ab6a8980e63f9aeba995bdf81fb55401fe57757cc9cab22ca89cf2cd07b","maxSeats":12,"accent":"#ff7a45","accent2":"#eec868","glyphs":["○","◦","∘"],"members":[],"savedBars":[],"verres":[]}]}</script>
+<script type="application/json" id="app-state">{"v":2,"groups":[{"id":"g-bm","name":"Bières & Maths","tagline":"La preuve par l'apéro.","stamp":"QG Bières & Maths","gateSalt":"porte-bm","gateHash":"35f97ae3a8ae3e86f4c8d927c13743d34b1641c58cc63a2e55c94c32fa73cce9","maxSeats":12,"accent":"#ffbf47","accent2":"#8fd0ff","glyphs":["π","∑","∫","√","∞","≠","φ","ε"],"members":[{"id":"mf6fd917c20c2","name":"Gauguss","salt":"7fb7ef84b796","passHash":"532ec4c0827891516c1f0ade39408f78515bc8caa09d36348995162968f23703","color":0,"joinedAt":"2026-08-27"}],"savedBars":[{"name":"le mousk","addedBy":"mf6fd917c20c2"}],"verres":[{"id":"v82bfcb13886f","title":"Le retour du TONTONN","date":"2026-09-04","createdBy":"mf6fd917c20c2","going":["mf6fd917c20c2"],"slots":[],"zones":{},"bars":[{"id":"bc4eff6a6a729","name":"le mousk","addedBy":"mf6fd917c20c2","votes":[]}]}]},{"id":"g-comite","name":"Le Comité","tagline":"La démocratie liquide, au sens propre.","stamp":"Accès limité","gateSalt":"porte","gateHash":"c5b29ab6a8980e63f9aeba995bdf81fb55401fe57757cc9cab22ca89cf2cd07b","maxSeats":12,"accent":"#ff7a45","accent2":"#eec868","glyphs":["○","◦","∘"],"members":[],"savedBars":[],"verres":[]}]}</script>
 
 <script>
 (function () {
@@ -905,7 +905,6 @@
   /* ---------- static data ---------- */
 
   var AVATAR_COLORS = ['#ff7a45', '#eec868', '#6fd7a3', '#7fb4ff', '#e58be0', '#ff9d9d', '#9ae6f0', '#c7a3ff'];
-  var SLOT_LABELS = ['18h00', '18h30', '19h00', '19h30', '20h00', '20h30', '21h00', '22h et +'];
 
   var ARROND = [
     { n: 1,  x: 430, y: 430, nom: 'Louvre' },
@@ -1014,8 +1013,10 @@
     } catch (e) { return ''; }
   }
 
-  function makeSlots() {
-    return SLOT_LABELS.map(function (l, i) { return { id: 's' + i, label: l, votes: [] }; });
+  function slotMinutes(label) {
+    var m = /^(\d{1,2})h(\d{2})?/.exec(label);
+    if (!m) return 9999;
+    return parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
   }
 
   /* ---------- theme & particles ---------- */
@@ -1533,7 +1534,7 @@
         date: date,
         createdBy: my.id,
         going: [my.id],
-        slots: makeSlots(),
+        slots: [],
         zones: {},
         bars: (g.savedBars || []).map(function (sb) {
           return { id: 'b' + rid(), name: sb.name, addedBy: sb.addedBy || null, votes: [] };
@@ -1620,16 +1621,22 @@
       '</div>';
     }
 
-    var slotsHtml = v.slots.map(function (s) {
+    var sortedSlots = v.slots.slice().sort(function (a, b) { return slotMinutes(a.label) - slotMinutes(b.label); });
+    var slotsHtml = sortedSlots.map(function (s) {
       var mine = my && s.votes.indexOf(my.id) !== -1;
       var pct = Math.round(100 * s.votes.length / denom);
+      var by = s.addedBy ? memberById(g, s.addedBy) : null;
       var voters = s.votes.map(function (id) {
         var m = memberById(g, id);
         return m ? avatarHtml(m, 'sm') : '';
       }).join('');
-      return '<button class="slot' + (mine ? ' mine' : '') + '" data-slot="' + s.id + '" aria-pressed="' + (mine ? 'true' : 'false') + '">' +
+      var countLine = s.votes.length
+        ? s.votes.length + ' vote' + (s.votes.length > 1 ? 's' : '')
+        : (my && s.addedBy === my.id ? '0 — clic : retirer' : '0 vote');
+      return '<button class="slot' + (mine ? ' mine' : '') + '" data-slot="' + s.id + '" aria-pressed="' + (mine ? 'true' : 'false') + '"' +
+        (by ? ' title="proposée par ' + esc(by.name) + '"' : '') + '>' +
         '<div class="t">' + esc(s.label) + '</div>' +
-        '<div class="count">' + s.votes.length + ' vote' + (s.votes.length > 1 ? 's' : '') + '</div>' +
+        '<div class="count">' + countLine + '</div>' +
         '<div class="voters">' + voters + '</div>' +
         '<div class="fill" style="width:' + pct + '%"></div>' +
       '</button>';
@@ -1693,8 +1700,17 @@
 
             '<div class="panel rv" style="--d:.15s">' +
               '<p class="eyebrow">L’heure</p>' +
-              '<p class="lede">Coche toutes les heures qui te vont.</p>' +
-              '<div class="slot-grid">' + slotsHtml + '</div>' +
+              '<p class="lede">Propose une heure, vote pour toutes celles qui te vont.</p>' +
+              (slotsHtml
+                ? '<div class="slot-grid">' + slotsHtml + '</div>'
+                : '<p class="hint" style="margin:0 0 4px">Aucune heure proposée — dégaine la première.</p>') +
+              '<form class="add-form" id="add-hour-form">' +
+                '<div class="row">' +
+                  '<input class="input" id="hour-input" type="time" step="900" aria-label="Heure à proposer">' +
+                  '<button class="btn btn-ghost" type="submit">Proposer cette heure</button>' +
+                '</div>' +
+                '<p class="error-msg" id="hour-error" style="margin-top:6px"></p>' +
+              '</form>' +
             '</div>' +
           '</div>' +
 
@@ -1754,10 +1770,33 @@
         var s = v.slots.find(function (x) { return x.id === btn.getAttribute('data-slot'); });
         if (!s) return;
         var i = s.votes.indexOf(my.id);
-        if (i === -1) s.votes.push(my.id); else s.votes.splice(i, 1);
+        if (i === -1) {
+          s.votes.push(my.id);
+        } else {
+          s.votes.splice(i, 1);
+          if (s.votes.length === 0 && s.addedBy === my.id) {
+            v.slots = v.slots.filter(function (x) { return x.id !== s.id; });
+            toast('Heure retirée.');
+          }
+        }
         markDirty();
         render();
       });
+    });
+
+    document.getElementById('add-hour-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = document.getElementById('hour-input');
+      var errEl = document.getElementById('hour-error');
+      var val = input.value;
+      if (!val) { errEl.textContent = 'Choisis une heure d’abord.'; return; }
+      var label = val.replace(':', 'h');
+      var dup = v.slots.some(function (s) { return s.label === label; });
+      if (dup) { errEl.textContent = 'Déjà proposée — vote pour elle plutôt.'; return; }
+      v.slots.push({ id: 'h' + rid(), label: label, addedBy: my.id, votes: [my.id] });
+      markDirty();
+      render();
+      toast(label + ' est sur la table.');
     });
 
     var toggleZone = function (zid) {
