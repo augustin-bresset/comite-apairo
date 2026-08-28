@@ -4,17 +4,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
   :root {
-    --ink: #211a28;
-    --ink-2: #2b2334;
-    --ink-3: #382c44;
-    --line: #453754;
-    --cream: #f4ecdd;
-    --dim: #a99cad;
-    --spritz: #ff7a45;
-    --spritz-soft: rgba(255, 122, 69, .14);
-    --pastis: #eec868;
-    --pastis-soft: rgba(238, 200, 104, .12);
-    --menthe: #6fd7a3;
+    --ink: #0b0e14;
+    --ink-2: #171d29;
+    --ink-3: #1f2836;
+    --line: #293140;
+    --cream: #f4f1ea;
+    --dim: #929aaa;
+    --spritz: #ff7043;
+    --spritz-soft: rgba(255, 112, 67, .14);
+    --pastis: #e8c77b;
+    --pastis-soft: rgba(232, 199, 123, .12);
+    --glow: #ff9f68;
+    --glow-soft: rgba(255, 159, 104, .16);
+    --menthe: #4ade80;
     --rouge: #ff6b6b;
     --font-display: "Bricolage Grotesque", "Avenir Next", "Trebuchet MS", sans-serif;
     --font-body: "Karla", "Segoe UI", system-ui, sans-serif;
@@ -40,7 +42,7 @@
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(42rem 30rem at 12% -8%, var(--spritz-soft), transparent 60%),
+      radial-gradient(42rem 30rem at 12% -8%, var(--glow-soft), transparent 60%),
       radial-gradient(38rem 28rem at 95% 105%, var(--pastis-soft), transparent 60%);
     opacity: .65;
     z-index: 0;
@@ -131,7 +133,7 @@
     justify-content: center;
     gap: 8px;
     background: var(--spritz);
-    color: #241c2b;
+    color: #10141c;
     border: 1.5px solid var(--spritz);
     border-radius: 999px;
     padding: 12px 22px;
@@ -213,7 +215,7 @@
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
-    color: #241c2b;
+    color: #10141c;
     flex: none;
   }
   .avatar.sm { width: 22px; height: 22px; font-size: 10px; }
@@ -507,7 +509,7 @@
     position: absolute;
     left: 0; bottom: 0;
     height: 4px;
-    background: var(--spritz);
+    background: var(--glow);
     border-radius: 0 4px 4px 0;
     transition: width .35s ease;
   }
@@ -534,12 +536,12 @@
     stroke-linecap: round;
     opacity: .8;
   }
-  .bois { fill: #4f7a5c; opacity: .28; }
-  .seine-bed { fill: none; stroke: #33546e; stroke-width: 30; stroke-linecap: round; opacity: .5; }
-  .seine { fill: none; stroke: #5d87a8; stroke-width: 18; stroke-linecap: round; opacity: .5; }
+  .bois { fill: #3e7a55; opacity: .25; }
+  .seine-bed { fill: none; stroke: #1c4270; stroke-width: 30; stroke-linecap: round; opacity: .55; }
+  .seine { fill: none; stroke: #285e9e; stroke-width: 18; stroke-linecap: round; opacity: .6; }
   .seine-flow {
     fill: none;
-    stroke: #a7cbe4;
+    stroke: #7fb2e8;
     stroke-width: 3;
     stroke-linecap: round;
     stroke-dasharray: 2 26;
@@ -551,7 +553,7 @@
     font-family: var(--font-body);
     font-style: italic;
     font-size: 16px;
-    fill: #86aecb;
+    fill: #6fa3dc;
     opacity: .9;
   }
   .landmark {
@@ -574,7 +576,7 @@
   }
   .zn circle.halo {
     fill: none;
-    stroke: var(--spritz);
+    stroke: var(--glow);
     stroke-width: 2;
     pointer-events: none;
     animation: haloPulse 3.2s ease-in-out infinite;
@@ -657,7 +659,7 @@
   .place .vote-btn.on {
     background: var(--spritz);
     border-color: var(--spritz);
-    color: #241c2b;
+    color: #10141c;
   }
   .place .fill {
     position: absolute;
@@ -760,7 +762,7 @@
     top: 0;
     z-index: 30;
     background: var(--pastis);
-    color: #241c2b;
+    color: #10141c;
     font-size: 14px;
     font-weight: 700;
     text-align: center;
@@ -844,7 +846,7 @@
 <div id="toast-root" aria-live="polite"></div>
 <div id="modal-root"></div>
 
-<script type="application/json" id="app-state">{"v":2,"groups":[{"id":"g-bm","name":"Bières & Maths","tagline":"La preuve par l'apéro.","stamp":"QG Bières & Maths","gateSalt":"porte-bm","gateHash":"35f97ae3a8ae3e86f4c8d927c13743d34b1641c58cc63a2e55c94c32fa73cce9","maxSeats":12,"accent":"#ffbf47","accent2":"#8fd0ff","glyphs":["π","∑","∫","√","∞","≠","φ","ε"],"members":[{"id":"mf6fd917c20c2","name":"Gauguss","salt":"7fb7ef84b796","passHash":"532ec4c0827891516c1f0ade39408f78515bc8caa09d36348995162968f23703","color":0,"joinedAt":"2026-08-27"}],"savedBars":[{"name":"le mousk","addedBy":"mf6fd917c20c2"}],"verres":[{"id":"v82bfcb13886f","title":"Le retour du TONTONN","date":"2026-09-04","createdBy":"mf6fd917c20c2","going":["mf6fd917c20c2"],"slots":[],"zones":{},"bars":[{"id":"bc4eff6a6a729","name":"le mousk","addedBy":"mf6fd917c20c2","votes":[]}]}]},{"id":"g-comite","name":"Le Comité","tagline":"La démocratie liquide, au sens propre.","stamp":"Accès limité","gateSalt":"porte","gateHash":"c5b29ab6a8980e63f9aeba995bdf81fb55401fe57757cc9cab22ca89cf2cd07b","maxSeats":12,"accent":"#ff7a45","accent2":"#eec868","glyphs":["○","◦","∘"],"members":[],"savedBars":[],"verres":[]}]}</script>
+<script type="application/json" id="app-state">{"v":2,"groups":[{"id":"g-bm","name":"Bières & Maths","tagline":"La preuve par l'apéro.","stamp":"QG Bières & Maths","gateSalt":"porte-bm","gateHash":"5fa0cb502948e500c4044a27df83d3a23d5cad52922f75108b7d0a2fb94c9d0b","maxSeats":12,"accent":"#F5B942","accent2":"#4C7DFF","glow":"#FFD166","bg":"#0B0F18","glyphs":["π","∑","∫","√","∞","≠","φ","ε"],"members":[{"id":"mf6fd917c20c2","name":"Gauguss","salt":"7fb7ef84b796","passHash":"532ec4c0827891516c1f0ade39408f78515bc8caa09d36348995162968f23703","color":0,"joinedAt":"2026-08-27"}],"savedBars":[{"name":"le mousk","addedBy":"mf6fd917c20c2"}],"verres":[{"id":"v82bfcb13886f","title":"Le retour du TONTONN","date":"2026-09-04","createdBy":"mf6fd917c20c2","going":["mf6fd917c20c2"],"slots":[],"zones":{},"bars":[{"id":"bc4eff6a6a729","name":"le mousk","addedBy":"mf6fd917c20c2","votes":[]}]}]},{"id":"g-comite","name":"Le Comité","tagline":"La démocratie liquide, au sens propre.","stamp":"Accès limité","gateSalt":"porte","gateHash":"c5b29ab6a8980e63f9aeba995bdf81fb55401fe57757cc9cab22ca89cf2cd07b","maxSeats":12,"accent":"#FF7043","accent2":"#E8C77B","glow":"#FF9F68","bg":"#0B0E14","glyphs":["○","◦","∘"],"members":[],"savedBars":[],"verres":[]}]}</script>
 
 <script>
 (function () {
@@ -916,7 +918,7 @@
 
   /* ---------- static data ---------- */
 
-  var AVATAR_COLORS = ['#ff7a45', '#eec868', '#6fd7a3', '#7fb4ff', '#e58be0', '#ff9d9d', '#9ae6f0', '#c7a3ff'];
+  var AVATAR_COLORS = ['#f5b942', '#4c7dff', '#4ade80', '#ff7043', '#e58be0', '#ff9d9d', '#7fb2e8', '#c7a3ff'];
 
   var ARROND = [
     { n: 1,  x: 430, y: 430, nom: 'Louvre' },
@@ -1036,12 +1038,17 @@
   var fxKey = null;
   function applyTheme(g) {
     var root = document.documentElement;
-    var accent = g ? g.accent : '#ff7a45';
-    var accent2 = g ? g.accent2 : '#eec868';
+    var accent = g ? g.accent : '#FF7043';
+    var accent2 = g ? g.accent2 : '#E8C77B';
+    var glow = (g && g.glow) ? g.glow : '#FF9F68';
+    var bg = (g && g.bg) ? g.bg : '#0B0E14';
     root.style.setProperty('--spritz', accent);
     root.style.setProperty('--spritz-soft', hexToRgba(accent, .14));
     root.style.setProperty('--pastis', accent2);
     root.style.setProperty('--pastis-soft', hexToRgba(accent2, .12));
+    root.style.setProperty('--glow', glow);
+    root.style.setProperty('--glow-soft', hexToRgba(glow, .16));
+    root.style.setProperty('--ink', bg);
 
     var glyphs = g ? g.glyphs : ['○', '◦', '∘'];
     var key = (g ? g.id : 'gate') + ':' + glyphs.join('');
