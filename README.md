@@ -38,10 +38,22 @@ Pour ajouter/renommer un groupe : dupliquer une entrée dans le bloc JSON
 
 ## Architecture
 
-Tout tient dans `index.html` :
+**Stack : Vite + React**, build **mono-fichier** (`vite-plugin-singlefile`) pour rester
+déployable à la fois comme Artifact claude.ai et sur GitHub Pages.
+
+```
+index.html            gabarit Vite (contient le bloc d'état initial)
+src/                  composants React (Gate, Lobby, Shell, VerreView, ParisMap…)
+src/data/geometry.js  polygones d'arrondissements (Voronoï découpé dans l'ellipse)
+scripts/postbuild.mjs docs/index.html (Pages) + dist/artifact.html (claude.ai)
+docs/                 build servi par GitHub Pages
+legacy/index-v3.html  ancienne version mono-fichier vanilla (référence)
+```
+
+`npm install` puis `npm run build` pour reconstruire.
 
 - **État** : un bloc `<script type="application/json" id="app-state">` contient groupes,
-  membres (avec hash), verres et votes. Le JS rend toute l'interface depuis cet état.
+  membres (avec hash), verres et votes. React rend toute l'interface depuis cet état.
 - **Sauvegarde partagée** : le site est conçu pour être hébergé comme *Artifact* sur
   claude.ai avec la capacité `artifact` — à chaque action, la page régénère son propre
   HTML (état mis à jour) et le republie ; toutes les vues ouvertes se rechargent sur la

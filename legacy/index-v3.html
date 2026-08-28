@@ -1,0 +1,2047 @@
+<title>Comité Apéro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --ink: #0b0e14;
+    --ink-2: #171d29;
+    --ink-3: #1f2836;
+    --line: #293140;
+    --cream: #f4f1ea;
+    --dim: #929aaa;
+    --spritz: #ff7043;
+    --spritz-soft: rgba(255, 112, 67, .14);
+    --pastis: #e8c77b;
+    --pastis-soft: rgba(232, 199, 123, .12);
+    --glow: #ff9f68;
+    --glow-soft: rgba(255, 159, 104, .16);
+    --menthe: #4ade80;
+    --rouge: #ff6b6b;
+    --font-display: "Bricolage Grotesque", "Avenir Next", "Trebuchet MS", sans-serif;
+    --font-body: "Karla", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(42rem 30rem at 12% -8%, var(--glow-soft), transparent 60%),
+      radial-gradient(38rem 28rem at 95% 105%, var(--pastis-soft), transparent 60%);
+    opacity: .65;
+    z-index: 0;
+  }
+
+  #fx {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  #fx span {
+    position: absolute;
+    bottom: -10vh;
+    font-family: var(--font-display);
+    color: var(--spritz);
+    opacity: 0;
+    animation: rise linear infinite;
+    user-select: none;
+    will-change: transform;
+  }
+  @keyframes rise {
+    0% { transform: translateY(0) rotate(-10deg); opacity: 0; }
+    12% { opacity: .11; }
+    80% { opacity: .08; }
+    100% { transform: translateY(-120vh) rotate(16deg); opacity: 0; }
+  }
+
+  #app { position: relative; z-index: 1; }
+
+  .wrap {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+
+  a { color: var(--pastis); }
+
+  button { font: inherit; cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--spritz);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .rv { animation: fadeUp .5s ease both; animation-delay: var(--d, 0s); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } }
+
+  /* ---------- shared bits ---------- */
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--pastis);
+    margin: 0 0 10px;
+  }
+
+  .stamp {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--spritz);
+    border: 1.5px solid var(--spritz);
+    border-radius: 6px;
+    padding: 5px 10px;
+    transform: rotate(-3deg);
+    user-select: none;
+  }
+
+  .card {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--spritz);
+    color: #10141c;
+    border: 1.5px solid var(--spritz);
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-weight: 700;
+    font-size: 15px;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px var(--spritz-soft); }
+  .btn:active { transform: translateY(0); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    border: 1.5px solid var(--line);
+  }
+  .btn-ghost:hover { border-color: var(--dim); box-shadow: none; }
+
+  .link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pastis);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 14px;
+  }
+
+  .input {
+    width: 100%;
+    background: var(--ink);
+    color: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font: inherit;
+  }
+  .input::placeholder { color: var(--dim); opacity: .8; }
+  .input:focus { border-color: var(--spritz); outline: none; }
+  .input[type="date"], .input[type="time"] { color-scheme: dark; }
+
+  label.field {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin: 16px 0 6px;
+  }
+
+  .hint { font-size: 13.5px; color: var(--dim); margin: 6px 0 0; }
+
+  .warnbox {
+    border: 1.5px dashed var(--pastis);
+    background: var(--pastis-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: var(--cream);
+    margin-top: 8px;
+  }
+  .warnbox strong { color: var(--pastis); }
+
+  .error-msg {
+    color: var(--rouge);
+    font-size: 14px;
+    margin-top: 10px;
+    min-height: 1.4em;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: #10141c;
+    flex: none;
+  }
+  .avatar.sm { width: 22px; height: 22px; font-size: 10px; }
+
+  .shake { animation: shake .4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+
+  /* ---------- gate ---------- */
+
+  .gate {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 20px;
+  }
+  .gate .stamp { margin-bottom: 26px; }
+  .gate h1 {
+    font-size: clamp(56px, 14vw, 96px);
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -.02em;
+  }
+  .gate .sub {
+    color: var(--dim);
+    font-size: 17px;
+    max-width: 36ch;
+    margin: 16px auto 30px;
+  }
+  .gate form {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .gate .input { text-align: center; font-family: var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .gate .codes-note {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--dim);
+    margin-top: 26px;
+    letter-spacing: .06em;
+    max-width: 40ch;
+  }
+
+  /* ---------- lobby ---------- */
+
+  .members-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .member-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--ink-3);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    border-radius: 999px;
+    padding: 7px 16px 7px 8px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .member-chip:hover { transform: translateY(-1px); border-color: var(--spritz); }
+  .member-chip .lock { font-size: 12px; opacity: .8; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    margin: 30px 0 22px;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    height: 1px;
+    background: var(--line);
+    flex: 1;
+  }
+
+  /* ---------- group home ---------- */
+
+  .topbar {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .main-title {
+    font-size: clamp(36px, 8.5vw, 54px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.02;
+  }
+  .tagline { color: var(--dim); margin: 8px 0 0; font-size: 15.5px; }
+
+  .whoami {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 28px;
+    font-size: 14.5px;
+    color: var(--dim);
+    flex-wrap: wrap;
+  }
+  .whoami .name { color: var(--cream); font-weight: 700; }
+
+  section.block { margin-bottom: 40px; }
+  section.block > h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  section.block > .lede { color: var(--dim); font-size: 14.5px; margin: 0 0 16px; }
+
+  .verre-list { display: flex; flex-direction: column; gap: 12px; }
+  .verre-card {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 18px;
+    color: var(--cream);
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .verre-card:hover { transform: translateY(-2px); border-color: var(--spritz); }
+  .verre-card.past { opacity: .55; }
+  .verre-card .datebox {
+    flex: none;
+    width: 60px;
+    text-align: center;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 4px 7px;
+  }
+  .datebox .d { font-family: var(--font-display); font-size: 25px; font-weight: 800; line-height: 1; }
+  .datebox .m {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--spritz);
+    margin-top: 2px;
+  }
+  .verre-card .vc-body { flex: 1; min-width: 0; }
+  .vc-title { font-weight: 700; font-size: 17.5px; font-family: var(--font-display); }
+  .vc-meta { font-size: 13px; color: var(--dim); margin-top: 2px; }
+  .vc-go { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .verre-card .chev { color: var(--dim); font-size: 22px; flex: none; }
+
+  .create-form { margin-top: 14px; }
+  .create-form[hidden] { display: none; }
+  .create-form .duo { display: flex; gap: 10px; flex-wrap: wrap; }
+  .create-form .duo .input { flex: 1; min-width: 170px; }
+
+  .roster { display: flex; flex-direction: column; gap: 8px; }
+  .roster .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .roster .row .nm { font-weight: 700; flex: 1; }
+  .roster .row .nm .lock { font-size: 12px; opacity: .7; margin-left: 6px; }
+  .roster .row .stats { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+
+  footer.site {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---------- verre view ---------- */
+
+  .back-row { margin-bottom: 20px; }
+
+  .verre-head .when {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--spritz);
+    margin: 0 0 6px;
+  }
+  .verre-head h1 { font-size: clamp(30px, 7vw, 44px); font-weight: 800; line-height: 1.05; }
+  .verre-head .by { color: var(--dim); font-size: 14px; margin: 8px 0 0; }
+  .tag-past {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    border: 1px solid var(--dim);
+    color: var(--dim);
+    border-radius: 5px;
+    padding: 2px 8px;
+    margin-left: 10px;
+    vertical-align: 6px;
+  }
+
+  .go-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0 30px;
+  }
+  .go-avatars { display: flex; gap: 4px; flex-wrap: wrap; }
+  .go-count { font-size: 13.5px; color: var(--dim); }
+
+  .leader {
+    border: 1.5px solid var(--spritz);
+    background: var(--spritz-soft);
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 34px;
+  }
+  .leader .eyebrow { color: var(--spritz); margin-bottom: 4px; }
+  .leader .plan {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 5.5vw, 30px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .leader .plan .dot { color: var(--spritz); }
+  .leader .sub { color: var(--dim); font-size: 13.5px; margin-top: 4px; }
+
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .slot {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 14px 18px;
+    text-align: left;
+    color: var(--cream);
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .slot:hover { transform: translateY(-2px); border-color: var(--dim); }
+  .slot.mine { border-color: var(--spritz); background: var(--spritz-soft); }
+  .slot .t {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+  .slot .count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 2px;
+  }
+  .slot.mine .count { color: var(--spritz); }
+  .slot .voters { display: flex; gap: 4px; margin-top: 8px; min-height: 22px; flex-wrap: wrap; }
+  .slot .fill {
+    position: absolute;
+    left: 0; bottom: 0;
+    height: 4px;
+    background: var(--glow);
+    border-radius: 0 4px 4px 0;
+    transition: width .35s ease;
+  }
+
+  /* ---------- Paris map ---------- */
+
+  .map-card {
+    position: relative;
+    background:
+      radial-gradient(90% 80% at 50% 42%, rgba(93, 135, 168, .08), transparent 70%),
+      var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 10px 10px 2px;
+    overflow: hidden;
+  }
+  svg.paris { width: 100%; height: auto; display: block; }
+  .city-ground { fill: var(--ink-3); opacity: .45; }
+  .periph {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2.5;
+    stroke-dasharray: 4 10;
+    stroke-linecap: round;
+    opacity: .8;
+  }
+  .bois { fill: #3e7a55; opacity: .25; }
+  .seine-bed { fill: none; stroke: #1c4270; stroke-width: 30; stroke-linecap: round; opacity: .55; }
+  .seine { fill: none; stroke: #285e9e; stroke-width: 18; stroke-linecap: round; opacity: .6; }
+  .seine-flow {
+    fill: none;
+    stroke: #7fb2e8;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 2 26;
+    opacity: .65;
+    animation: flow 16s linear infinite;
+  }
+  @keyframes flow { to { stroke-dashoffset: -560; } }
+  .seine-label {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 16px;
+    fill: #6fa3dc;
+    opacity: .9;
+  }
+  .landmark {
+    fill: none;
+    stroke: var(--pastis);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .85;
+  }
+  .compass path { stroke: var(--dim); stroke-width: 2; fill: none; stroke-linecap: round; }
+  .compass text { font-family: var(--font-mono); font-size: 13px; fill: var(--dim); text-anchor: middle; }
+  .cartouche { fill: var(--ink); stroke: var(--line); opacity: .92; }
+  .cartouche-text { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .18em; fill: var(--dim); }
+  .zn { cursor: pointer; }
+  .zn circle.dot {
+    stroke: var(--line);
+    stroke-width: 1.5;
+    transition: stroke .15s ease, stroke-width .15s ease, fill .25s ease;
+  }
+  .zn circle.halo {
+    fill: none;
+    stroke: var(--glow);
+    stroke-width: 2;
+    pointer-events: none;
+    animation: haloPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes haloPulse {
+    0%, 100% { opacity: .18; }
+    50% { opacity: .5; }
+  }
+  .zn:hover circle.dot { stroke: var(--cream); stroke-width: 2.5; }
+  .zn:hover .num { fill: var(--spritz); }
+  .zn.mine circle.dot { stroke: var(--spritz); stroke-width: 3.5; }
+  .zn text { pointer-events: none; }
+  .zn .num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    fill: var(--cream);
+    text-anchor: middle;
+    transition: fill .15s ease;
+  }
+  .zn .cnt {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--dim);
+    text-anchor: middle;
+  }
+  .zn.mine .cnt { fill: var(--spritz); }
+  .zn:focus { outline: none; }
+  .zn:focus-visible circle.dot { stroke: var(--spritz); stroke-dasharray: 5 4; stroke-width: 3; }
+  .map-caption {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--dim);
+    text-align: center;
+    padding: 8px 6px 10px;
+    min-height: 2.2em;
+    margin: 0;
+  }
+  .zone-tops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .zone-top-chip {
+    font-size: 13.5px;
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: var(--cream);
+  }
+  .zone-top-chip b { color: var(--spritz); font-family: var(--font-mono); font-weight: 600; }
+
+  /* ---------- bars ---------- */
+
+  .place-list { display: flex; flex-direction: column; gap: 10px; }
+  .place {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .place.mine { border-color: var(--spritz); background: var(--spritz-soft); }
+  .place .info { flex: 1; min-width: 0; }
+  .place .pname { font-weight: 700; font-size: 16px; }
+  .place .meta { font-size: 12.5px; color: var(--dim); margin-top: 1px; }
+  .place .vote-btn {
+    flex: none;
+    background: transparent;
+    border: 1.5px solid var(--line);
+    color: var(--cream);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .place .vote-btn:hover { border-color: var(--spritz); }
+  .place .vote-btn.on {
+    background: var(--spritz);
+    border-color: var(--spritz);
+    color: #10141c;
+  }
+  .place .fill {
+    position: absolute;
+    left: 0; bottom: 0;
+    height: 4px;
+    background: var(--pastis);
+    border-radius: 0 4px 4px 0;
+    transition: width .35s ease;
+  }
+
+  .add-form { margin-top: 16px; }
+  .add-form .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .add-form .input { flex: 1; min-width: 180px; }
+
+  /* ---------- dashboard layouts ---------- */
+
+  .shell { max-width: 1400px; margin: 0 auto; padding: 22px 20px 60px; }
+
+  .appbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .appbar .ttl {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.05;
+  }
+  .appbar .sub-line { color: var(--dim); font-size: 13.5px; margin: 2px 0 0; }
+  .appbar .spacer { flex: 1; }
+  .appbar .whoami { margin: 0; }
+
+  .panel {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .panel > .eyebrow { margin-bottom: 4px; }
+  .panel h2 { font-size: 19px; margin-bottom: 2px; }
+  .panel .lede { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
+  .panel .roster .row, .panel .place, .panel .slot { background: var(--ink); }
+  .panel .slot.mine, .panel .place.mine { background: var(--spritz-soft); }
+  .panel .add-form .row { flex-direction: column; }
+  .panel .add-form .input { min-width: 0; }
+  .panel .place { padding: 11px 12px 15px; }
+  .panel .place .pname { font-size: 14.5px; }
+  .panel .place .vote-btn { padding: 6px 12px; font-size: 12.5px; }
+
+  .vlayout {
+    display: grid;
+    gap: 18px;
+    align-items: start;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr) minmax(240px, 320px);
+    grid-template-areas: "info map bars";
+  }
+  .va-info { grid-area: info; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .va-map { grid-area: map; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .va-bars { grid-area: bars; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .va-info .leader { margin-bottom: 0; padding: 14px 16px; }
+  .va-info .leader .plan { font-size: 19px; }
+  .va-info .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .va-info .slot { padding: 10px 10px 14px; }
+  .va-info .slot .t { font-size: 15px; }
+  .va-info .slot .voters { min-height: 16px; margin-top: 5px; }
+  @media (max-width: 1020px) {
+    .vlayout { grid-template-columns: 1fr; grid-template-areas: "info" "map" "bars"; }
+  }
+
+  .hlayout {
+    display: grid;
+    gap: 18px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    grid-template-areas: "verres bande";
+  }
+  .ha-verres { grid-area: verres; min-width: 0; }
+  .ha-bande { grid-area: bande; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  @media (max-width: 860px) {
+    .hlayout { grid-template-columns: 1fr; grid-template-areas: "verres" "bande"; }
+  }
+
+  .side-actions {
+    color: var(--dim);
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 4px;
+  }
+
+  /* ---------- overlays ---------- */
+
+  .banner {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--pastis);
+    color: #10141c;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 9px 16px;
+  }
+
+  #toast-root {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    width: max-content;
+    max-width: 92vw;
+  }
+  .toast {
+    background: var(--ink-3);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+    animation: toast-in .25s ease;
+  }
+  .toast.err { border-color: var(--rouge); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+  #save-chip {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 50;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--dim);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    display: none;
+  }
+  #save-chip.show { display: block; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(20, 14, 26, .75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  }
+  .modal h3 { font-size: 22px; margin-bottom: 4px; }
+  .modal .sub { color: var(--dim); font-size: 14px; margin: 0 0 16px; }
+  .modal .actions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="app"></div>
+<div id="save-chip" aria-hidden="true">enregistrement…</div>
+<div id="toast-root" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<script type="application/json" id="app-state">{"v":2,"groups":[{"id":"g-bm","name":"Bières & Maths","tagline":"La preuve par l'apéro.","stamp":"QG Bières & Maths","gateSalt":"porte-bm","gateHash":"5fa0cb502948e500c4044a27df83d3a23d5cad52922f75108b7d0a2fb94c9d0b","maxSeats":12,"accent":"#F5B942","accent2":"#4C7DFF","glow":"#FFD166","bg":"#0B0F18","glyphs":["π","∑","∫","√","∞","≠","φ","ε"],"members":[{"id":"mf6fd917c20c2","name":"Gauguss","salt":"7fb7ef84b796","passHash":"532ec4c0827891516c1f0ade39408f78515bc8caa09d36348995162968f23703","color":0,"joinedAt":"2026-08-27"}],"savedBars":[{"name":"le mousk","addedBy":"mf6fd917c20c2"}],"verres":[{"id":"v82bfcb13886f","title":"Le retour du TONTONN","date":"2026-09-04","createdBy":"mf6fd917c20c2","going":["mf6fd917c20c2"],"slots":[],"zones":{},"bars":[{"id":"bc4eff6a6a729","name":"le mousk","addedBy":"mf6fd917c20c2","votes":[]}]}]},{"id":"g-comite","name":"Le Comité","tagline":"La démocratie liquide, au sens propre.","stamp":"Accès limité","gateSalt":"porte","gateHash":"c5b29ab6a8980e63f9aeba995bdf81fb55401fe57757cc9cab22ca89cf2cd07b","maxSeats":12,"accent":"#FF7043","accent2":"#E8C77B","glow":"#FF9F68","bg":"#0B0E14","glyphs":["○","◦","∘"],"members":[],"savedBars":[],"verres":[]}]}</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- state & persistence ---------- */
+
+  var state = JSON.parse(document.getElementById('app-state').textContent);
+  var STATE_RE = /(<script type="application\/json" id="app-state">)[\s\S]*?(<\/script>)/;
+  var SESSION_KEY = 'comite-apero-session';
+
+  // Hors claude.ai (ex : GitHub Pages), l'état partagé vit dans Supabase.
+  // Renseigner l'URL du projet et la clé anon (publique par design, la
+  // protection vient des policies RLS) — vides = mode aperçu local.
+  var SUPABASE = {
+    url: '',      // ex : https://abcdefgh.supabase.co
+    anonKey: ''
+  };
+  var sb = { version: null, ready: false, error: false, polling: false };
+
+  var PRISTINE = null;      // canonical source of this page, fetched from its own URL
+  var artifactNs = null;
+  var capResolved = false;
+  var readOnly = false;
+  var saving = false;
+  var dirty = false;
+  var saveTimer = null;
+  var retriedUpstream = false;
+
+  function fetchPristine() {
+    return fetch(location.href, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (t) { return (t && STATE_RE.test(t)) ? t : null; })
+      .catch(function () { return null; });
+  }
+  fetchPristine().then(function (t) { PRISTINE = t; });
+
+  var sbConfigured = SUPABASE.url && SUPABASE.anonKey;
+
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('artifact').then(function (ns) {
+      artifactNs = ns;
+      capResolved = true;
+      if (!ns && sbConfigured) initSupabase(); else render();
+    });
+  } else {
+    capResolved = true;
+    if (sbConfigured) initSupabase();
+  }
+
+  function loadSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function saveSession(s) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  var session = loadSession();
+
+  // legacy v1 session: had {unlocked, memberId} without groupId — find the member's group
+  if (session.memberId && !session.groupId) {
+    state.groups.forEach(function (g) {
+      if (g.members.some(function (m) { return m.id === session.memberId; })) session.groupId = g.id;
+    });
+    delete session.unlocked;
+    if (!session.groupId) session.memberId = null;
+    saveSession(session);
+  }
+
+  /* ---------- static data ---------- */
+
+  var AVATAR_COLORS = ['#f5b942', '#4c7dff', '#4ade80', '#ff7043', '#e58be0', '#ff9d9d', '#7fb2e8', '#c7a3ff'];
+
+  var ARROND = [
+    { n: 1,  x: 430, y: 430, nom: 'Louvre' },
+    { n: 2,  x: 450, y: 330, nom: 'Sentier' },
+    { n: 3,  x: 555, y: 350, nom: 'Haut-Marais' },
+    { n: 4,  x: 545, y: 455, nom: 'Le Marais' },
+    { n: 5,  x: 520, y: 565, nom: 'Quartier latin' },
+    { n: 6,  x: 415, y: 540, nom: 'Saint-Germain' },
+    { n: 7,  x: 305, y: 490, nom: 'Invalides' },
+    { n: 8,  x: 320, y: 375, nom: 'Champs-Élysées' },
+    { n: 9,  x: 405, y: 230, nom: 'Opéra – SoPi' },
+    { n: 10, x: 555, y: 245, nom: 'Canal Saint-Martin' },
+    { n: 11, x: 655, y: 420, nom: 'Oberkampf – Bastille' },
+    { n: 12, x: 775, y: 520, nom: 'Bercy – Aligre' },
+    { n: 13, x: 610, y: 640, nom: 'Butte-aux-Cailles' },
+    { n: 14, x: 450, y: 655, nom: 'Montparnasse' },
+    { n: 15, x: 290, y: 610, nom: 'Vaugirard' },
+    { n: 16, x: 150, y: 480, nom: 'Passy' },
+    { n: 17, x: 280, y: 260, nom: 'Batignolles' },
+    { n: 18, x: 500, y: 130, nom: 'Montmartre' },
+    { n: 19, x: 680, y: 190, nom: 'Buttes-Chaumont' },
+    { n: 20, x: 720, y: 320, nom: 'Belleville – Ménilmuche' }
+  ];
+
+  function arrById(zid) {
+    var n = parseInt(zid.slice(1), 10);
+    return ARROND.find(function (a) { return a.n === n; }) || null;
+  }
+  function arrLabel(a) {
+    return (a.n === 1 ? '1er' : a.n + 'e') + ' — ' + a.nom;
+  }
+
+  /* ---------- helpers ---------- */
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function rid() {
+    var b = new Uint8Array(6);
+    crypto.getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  function sha256(str) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  }
+
+  function hexToRgba(hex, a) {
+    var h = hex.replace('#', '');
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  function currentGroup() {
+    if (!session.groupId) return null;
+    return state.groups.find(function (g) { return g.id === session.groupId; }) || null;
+  }
+  function me() {
+    var g = currentGroup();
+    if (!g || !session.memberId) return null;
+    return g.members.find(function (m) { return m.id === session.memberId; }) || null;
+  }
+  function currentVerre() {
+    var g = currentGroup();
+    if (!g || !session.verreId) return null;
+    return g.verres.find(function (v) { return v.id === session.verreId; }) || null;
+  }
+  function memberById(g, id) {
+    return g.members.find(function (m) { return m.id === id; }) || null;
+  }
+
+  function initials(name) {
+    var parts = name.trim().split(/\s+/);
+    var s = parts[0].slice(0, 1) + (parts[1] ? parts[1].slice(0, 1) : (parts[0].slice(1, 2) || ''));
+    return s.toUpperCase();
+  }
+  function avatarHtml(m, cls) {
+    return '<span class="avatar ' + (cls || '') + '" style="background:' + AVATAR_COLORS[m.color % AVATAR_COLORS.length] + '" title="' + esc(m.name) + '">' + esc(initials(m.name)) + '</span>';
+  }
+
+  function toast(msg, isErr) {
+    var el = document.createElement('div');
+    el.className = 'toast' + (isErr ? ' err' : '');
+    el.textContent = msg;
+    document.getElementById('toast-root').appendChild(el);
+    setTimeout(function () { el.remove(); }, 4200);
+  }
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function isPast(d) { return d < todayStr(); }
+  function fmtDateLong(d) {
+    try {
+      return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    } catch (e) { return d; }
+  }
+  function fmtMonthShort(d) {
+    try {
+      return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'short' });
+    } catch (e) { return ''; }
+  }
+
+  function slotMinutes(label) {
+    var m = /^(\d{1,2})h(\d{2})?/.exec(label);
+    if (!m) return 9999;
+    return parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+  }
+
+  /* ---------- theme & particles ---------- */
+
+  var fxKey = null;
+  function applyTheme(g) {
+    var root = document.documentElement;
+    var accent = g ? g.accent : '#FF7043';
+    var accent2 = g ? g.accent2 : '#E8C77B';
+    var glow = (g && g.glow) ? g.glow : '#FF9F68';
+    var bg = (g && g.bg) ? g.bg : '#0B0E14';
+    root.style.setProperty('--spritz', accent);
+    root.style.setProperty('--spritz-soft', hexToRgba(accent, .14));
+    root.style.setProperty('--pastis', accent2);
+    root.style.setProperty('--pastis-soft', hexToRgba(accent2, .12));
+    root.style.setProperty('--glow', glow);
+    root.style.setProperty('--glow-soft', hexToRgba(glow, .16));
+    root.style.setProperty('--ink', bg);
+
+    var glyphs = g ? g.glyphs : ['○', '◦', '∘'];
+    var key = (g ? g.id : 'gate') + ':' + glyphs.join('');
+    if (key === fxKey) return;
+    fxKey = key;
+    var fx = document.getElementById('fx');
+    var html = '';
+    for (var i = 0; i < 16; i++) {
+      var size = 14 + Math.floor(Math.random() * 22);
+      var left = Math.floor(Math.random() * 100);
+      var dur = 16 + Math.random() * 24;
+      var delay = -Math.random() * dur;
+      var glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+      html += '<span style="left:' + left + '%;font-size:' + size + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(1) + 's">' + esc(glyph) + '</span>';
+    }
+    fx.innerHTML = html;
+  }
+
+  /* ---------- saving (self-publish) ---------- */
+
+  function serializeState() {
+    return JSON.stringify(state).replace(/</g, '\\u003c');
+  }
+
+  function markDirty() {
+    dirty = true;
+    document.getElementById('save-chip').classList.add('show');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 1100);
+  }
+
+  function handlePublishError(e) {
+    var code = (e && e.code) || 'upstream_error';
+    if (code === 'conflict') {
+      toast('Quelqu’un a voté en même temps — synchronisation…');
+      return; // the shell reloads every view to the winning version
+    }
+    if (code === 'rate_limited') {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveNow, 6000);
+      return;
+    }
+    if (code === 'upstream_error' && !retriedUpstream) {
+      retriedUpstream = true;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveNow, 1500 + Math.floor(Math.random() * 1500));
+      return;
+    }
+    if (code === 'not_writer' || code === 'not_granted' || code === 'not_declared' ||
+        code === 'consent_required' || code === 'capability_disabled' || code === 'capability_removed') {
+      readOnly = true;
+      document.getElementById('save-chip').classList.remove('show');
+      render();
+      toast('Lecture seule : tes votes ne seront pas enregistrés.', true);
+      return;
+    }
+    document.getElementById('save-chip').classList.remove('show');
+    toast('Impossible d’enregistrer pour le moment.', true);
+  }
+
+  function saveNow() {
+    if (saving) { dirty = true; return; }
+    if (readOnly) return;
+    if (artifactNs) { dirty = false; artifactPublish(); }
+    else if (sb.ready) { dirty = false; sbSave(); }
+  }
+
+  function artifactPublish() {
+    var doPublish = function () {
+      if (!PRISTINE) {
+        document.getElementById('save-chip').classList.remove('show');
+        toast('Impossible de lire la page pour enregistrer.', true);
+        return;
+      }
+      var html = PRISTINE.replace(STATE_RE, function (m, open, close) {
+        return open + serializeState() + close;
+      });
+      saving = true;
+      artifactNs.publish(html).then(function () {
+        // success: the shell reloads this view to the new version
+      }).catch(function (e) {
+        saving = false;
+        handlePublishError(e);
+        if (dirty) markDirty();
+      });
+    };
+
+    if (PRISTINE) { doPublish(); }
+    else { fetchPristine().then(function (t) { PRISTINE = t; doPublish(); }); }
+  }
+
+  /* ---------- saving (Supabase, hors claude.ai) ---------- */
+
+  function sbHeaders(extra) {
+    var h = {
+      'apikey': SUPABASE.anonKey,
+      'Authorization': 'Bearer ' + SUPABASE.anonKey,
+      'Content-Type': 'application/json'
+    };
+    if (extra) { Object.keys(extra).forEach(function (k) { h[k] = extra[k]; }); }
+    return h;
+  }
+
+  function sbFetchState() {
+    return fetch(SUPABASE.url + '/rest/v1/apero_state?id=eq.1&select=state,version', { headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)); })
+      .then(function (rows) {
+        if (!rows.length) throw new Error('table vide — lancer supabase-schema.sql');
+        return rows[0];
+      });
+  }
+
+  function initSupabase() {
+    sbFetchState().then(function (row) {
+      state = row.state;
+      sb.version = row.version;
+      sb.ready = true;
+      render();
+    }).catch(function () {
+      sb.error = true;
+      render();
+      toast('Connexion Supabase impossible — votes non enregistrés.', true);
+    });
+    setInterval(sbPoll, 7000);
+  }
+
+  function sbPoll() {
+    if (!sb.ready || sb.polling || saving || dirty) return;
+    sb.polling = true;
+    fetch(SUPABASE.url + '/rest/v1/apero_state?id=eq.1&select=version', { headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (rows.length && rows[0].version !== sb.version) {
+          return sbFetchState().then(function (row) {
+            state = row.state;
+            sb.version = row.version;
+            render();
+          });
+        }
+      })
+      .catch(function () {})
+      .then(function () { sb.polling = false; });
+  }
+
+  function sbSave() {
+    saving = true;
+    var nextV = sb.version + 1;
+    fetch(SUPABASE.url + '/rest/v1/apero_state?id=eq.1&version=eq.' + sb.version, {
+      method: 'PATCH',
+      headers: sbHeaders({ 'Prefer': 'return=representation' }),
+      body: JSON.stringify({ state: state, version: nextV })
+    })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)); })
+      .then(function (rows) {
+        saving = false;
+        if (rows.length) {
+          sb.version = nextV;
+          document.getElementById('save-chip').classList.remove('show');
+          if (dirty) markDirty();
+        } else {
+          // quelqu'un a écrit entre-temps : la vérité du serveur l'emporte
+          dirty = false;
+          toast('Quelqu’un a voté en même temps — synchronisation…');
+          return sbFetchState().then(function (row) {
+            state = row.state;
+            sb.version = row.version;
+            document.getElementById('save-chip').classList.remove('show');
+            render();
+          });
+        }
+      })
+      .catch(function () {
+        saving = false;
+        document.getElementById('save-chip').classList.remove('show');
+        toast('Impossible d’enregistrer pour le moment.', true);
+      });
+  }
+
+  /* ---------- computed ---------- */
+
+  function seatsLeft(g) {
+    return Math.max(0, g.maxSeats - g.members.length);
+  }
+
+  function topSlotOf(v) {
+    var best = null;
+    v.slots.forEach(function (s) {
+      if (s.votes.length > 0 && (!best || s.votes.length > best.votes.length)) best = s;
+    });
+    return best;
+  }
+  function placeCandidates(v) {
+    var out = [];
+    Object.keys(v.zones || {}).forEach(function (zid) {
+      var arr = arrById(zid);
+      var votes = v.zones[zid] || [];
+      if (arr && votes.length > 0) out.push({ label: arrLabel(arr), count: votes.length });
+    });
+    (v.bars || []).forEach(function (b) {
+      if (b.votes.length > 0) out.push({ label: b.name, count: b.votes.length });
+    });
+    return out;
+  }
+  function topPlaceOf(v) {
+    var best = null;
+    placeCandidates(v).forEach(function (c) {
+      if (!best || c.count > best.count) best = c;
+    });
+    return best;
+  }
+
+  /* ---------- rendering ---------- */
+
+  var app = document.getElementById('app');
+
+  function render() {
+    var g = currentGroup();
+    applyTheme(g);
+
+    var bannerHtml = '';
+    if (readOnly) {
+      bannerHtml = '<div class="banner">Lecture seule — demande le lien en mode édition pour voter.</div>';
+    } else if (capResolved && !artifactNs && (!sbConfigured || sb.error)) {
+      bannerHtml = '<div class="banner">Aperçu local — les votes ne seront pas enregistrés ici.</div>';
+    }
+
+    if (!g) {
+      app.innerHTML = bannerHtml + renderGate();
+      wireGate();
+    } else if (!me()) {
+      app.innerHTML = bannerHtml + renderLobby(g);
+      wireLobby(g);
+    } else if (currentVerre()) {
+      app.innerHTML = bannerHtml + renderVerre(g, currentVerre());
+      wireVerre(g, currentVerre());
+    } else {
+      if (session.verreId) { session.verreId = null; saveSession(session); }
+      app.innerHTML = bannerHtml + renderHome(g);
+      wireHome(g);
+    }
+  }
+
+  /* ----- gate ----- */
+
+  var gateFails = 0;
+  var GATE_ERRORS = [
+    'Raté. Ce n’était pas ça.',
+    'Toujours pas. Tu connais vraiment quelqu’un ici ?',
+    'Non plus. Indice : demande à la personne qui t’a invité.'
+  ];
+
+  function renderGate() {
+    return '' +
+      '<div class="gate">' +
+        '<span class="stamp rv">Entre amis · sur invitation</span>' +
+        '<h1 class="rv" style="--d:.05s">Pssst.</h1>' +
+        '<p class="sub rv" style="--d:.1s">C’est privé, ici. Chaque code secret ouvre le QG d’une bande — si on t’a invité, tu as le tien.</p>' +
+        '<form id="gate-form" class="rv" style="--d:.15s">' +
+          '<input class="input" id="gate-code" type="password" placeholder="LE CODE SECRET" autocomplete="off" aria-label="Code secret d’accès" required>' +
+          '<button class="btn" type="submit">Entrer</button>' +
+        '</form>' +
+        '<p class="error-msg" id="gate-error"></p>' +
+        '<p class="codes-note rv" style="--d:.2s">Un code = une bande. Distribué de la main à la main, jamais affiché ici.</p>' +
+      '</div>';
+  }
+
+  function wireGate() {
+    var form = document.getElementById('gate-form');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = document.getElementById('gate-code');
+      var code = input.value.trim().toUpperCase().replace(/\s+/g, '');
+      var checks = state.groups.map(function (g) {
+        return sha256(g.gateSalt + ':' + code).then(function (h) {
+          return h === g.gateHash ? g : null;
+        });
+      });
+      Promise.all(checks).then(function (results) {
+        var g = results.find(function (r) { return r; });
+        if (g) {
+          session.groupId = g.id;
+          session.memberId = null;
+          session.verreId = null;
+          saveSession(session);
+          render();
+          toast('Bienvenue chez ' + g.name + '.');
+        } else {
+          var errEl = document.getElementById('gate-error');
+          errEl.textContent = GATE_ERRORS[Math.min(gateFails, GATE_ERRORS.length - 1)];
+          gateFails++;
+          input.value = '';
+          form.classList.remove('shake');
+          void form.offsetWidth;
+          form.classList.add('shake');
+        }
+      });
+    });
+    document.getElementById('gate-code').focus();
+  }
+
+  /* ----- lobby ----- */
+
+  function renderLobby(g) {
+    var chips = g.members.map(function (m) {
+      return '<button class="member-chip" data-member="' + m.id + '">' +
+        avatarHtml(m) + esc(m.name) + (m.passHash ? '<span class="lock" aria-label="protégé par un code">🔒</span>' : '') +
+      '</button>';
+    }).join('');
+
+    var left = seatsLeft(g);
+    var formHtml;
+    if (left > 0) {
+      formHtml = '' +
+        '<form id="join-form" class="card rv" style="--d:.15s">' +
+          '<label class="field" for="join-name">Ton nom (ou surnom)</label>' +
+          '<input class="input" id="join-name" maxlength="24" placeholder="Ex : Marion, Gros Lu, Docteur Mojito…" required>' +
+          '<label class="field" for="join-pass">Un code pour protéger ton nom <span style="text-transform:none;letter-spacing:0">(optionnel)</span></label>' +
+          '<input class="input" id="join-pass" type="password" maxlength="64" placeholder="Un petit code simple…" autocomplete="new-password">' +
+          '<div class="warnbox"><strong>Un code, pas un vrai mot de passe.</strong> Choisis un truc simple et inédit (« ricard4ever », le nom de ton chat). Ne recycle <strong>jamais</strong> un mot de passe que tu utilises ailleurs : ici il est haché, mais on reste un site d’apéro, pas un coffre-fort.</div>' +
+          '<p class="error-msg" id="join-error"></p>' +
+          '<button class="btn" type="submit" style="margin-top:4px">Rejoindre la bande</button>' +
+          '<p class="hint">' + left + ' place' + (left > 1 ? 's' : '') + ' restante' + (left > 1 ? 's' : '') + ' sur ' + g.maxSeats + '.</p>' +
+        '</form>';
+    } else {
+      formHtml = '<div class="card rv" style="--d:.15s"><p style="margin:0"><strong>Complet.</strong> La bande est au maximum (' + g.maxSeats + '/' + g.maxSeats + '). Tu peux regarder — ou négocier une place à coups de cacahuètes.</p></div>';
+    }
+
+    return '' +
+      '<div class="wrap">' +
+        '<p class="eyebrow rv">' + esc(g.name) + '</p>' +
+        '<h1 class="rv" style="--d:.05s;font-size:clamp(34px,8vw,48px);font-weight:800">Qui es-tu ?</h1>' +
+        (g.members.length
+          ? '<p class="hint rv" style="--d:.1s;margin-top:8px">Déjà venu ? Clique sur ton nom.</p><div class="members-grid rv" style="--d:.1s">' + chips + '</div>'
+          : '<p class="hint rv" style="--d:.1s;margin-top:8px">Personne pour l’instant. Sois la première tête de la bande.</p>') +
+        '<div class="divider">ou</div>' +
+        formHtml +
+        '<p class="hint" style="margin-top:22px"><button class="link-btn" id="lock-btn">← Ce n’est pas ta bande ? Ressors.</button></p>' +
+      '</div>';
+  }
+
+  function wireLobby(g) {
+    document.querySelectorAll('.member-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var m = memberById(g, chip.getAttribute('data-member'));
+        if (!m) return;
+        if (!m.passHash) {
+          session.memberId = m.id;
+          saveSession(session);
+          render();
+        } else {
+          openPasswordModal(m);
+        }
+      });
+    });
+
+    document.getElementById('lock-btn').addEventListener('click', function () {
+      session = {};
+      saveSession(session);
+      render();
+    });
+
+    var form = document.getElementById('join-form');
+    if (form) {
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var name = document.getElementById('join-name').value.trim();
+        var pass = document.getElementById('join-pass').value;
+        var errEl = document.getElementById('join-error');
+        if (name.length < 2) { errEl.textContent = 'Il faut un nom d’au moins 2 lettres.'; return; }
+        var taken = g.members.some(function (m) { return m.name.toLowerCase() === name.toLowerCase(); });
+        if (taken) { errEl.textContent = 'Ce nom est déjà pris — clique dessus là-haut si c’est toi.'; return; }
+        if (seatsLeft(g) <= 0) { errEl.textContent = 'Plus de place, désolé.'; return; }
+
+        var salt = rid();
+        var finish = function (passHash) {
+          var m = {
+            id: 'm' + rid(),
+            name: name,
+            salt: salt,
+            passHash: passHash,
+            color: g.members.length % AVATAR_COLORS.length,
+            joinedAt: new Date().toISOString().slice(0, 10)
+          };
+          g.members.push(m);
+          session.memberId = m.id;
+          saveSession(session);
+          markDirty();
+          render();
+          toast('Bienvenue dans la bande, ' + name + ' !');
+        };
+        if (pass) { sha256(salt + ':' + pass).then(finish); }
+        else { finish(null); }
+      });
+    }
+  }
+
+  function openPasswordModal(m) {
+    var root = document.getElementById('modal-root');
+    root.innerHTML = '' +
+      '<div class="modal-overlay" id="modal-overlay">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+          '<h3 id="modal-title">Re, ' + esc(m.name) + '.</h3>' +
+          '<p class="sub">Ce nom est protégé. Prouve que c’est toi :</p>' +
+          '<form id="modal-form">' +
+            '<input class="input" id="modal-pass" type="password" placeholder="Ton code…" autocomplete="current-password" aria-label="Code de ' + esc(m.name) + '">' +
+            '<p class="error-msg" id="modal-error"></p>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn btn-ghost" id="modal-cancel">Annuler</button>' +
+              '<button type="submit" class="btn">C’est moi</button>' +
+            '</div>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+
+    var close = function () { root.innerHTML = ''; };
+    document.getElementById('modal-cancel').addEventListener('click', close);
+    document.getElementById('modal-overlay').addEventListener('click', function (ev) {
+      if (ev.target === ev.currentTarget) close();
+    });
+    document.getElementById('modal-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pass = document.getElementById('modal-pass').value;
+      sha256(m.salt + ':' + pass).then(function (h) {
+        if (h === m.passHash) {
+          session.memberId = m.id;
+          saveSession(session);
+          close();
+          render();
+        } else {
+          document.getElementById('modal-error').textContent = 'Mauvais code. Imposteur ?';
+          document.getElementById('modal-pass').value = '';
+        }
+      });
+    });
+    document.getElementById('modal-pass').focus();
+  }
+
+  /* ----- group home ----- */
+
+  function verreCardHtml(g, v, idx) {
+    var past = isPast(v.date);
+    var topS = topSlotOf(v);
+    var topP = topPlaceOf(v);
+    var plan = (topS || topP)
+      ? (topS ? topS.label : 'heure à voter') + ' · ' + (topP ? esc(topP.label) : 'lieu à voter')
+      : 'tout est encore à voter';
+    var goers = v.going.map(function (id) {
+      var m = memberById(g, id);
+      return m ? avatarHtml(m, 'sm') : '';
+    }).join('');
+    return '<button class="verre-card rv' + (past ? ' past' : '') + '" style="--d:' + (0.05 * idx).toFixed(2) + 's" data-verre="' + v.id + '">' +
+      '<span class="datebox"><span class="d">' + v.date.slice(8, 10) + '</span><br><span class="m">' + esc(fmtMonthShort(v.date)) + '</span></span>' +
+      '<span class="vc-body">' +
+        '<span class="vc-title">' + esc(v.title) + '</span>' +
+        '<span class="vc-meta" style="display:block">' + (past ? 'c’est passé · ' : '') + plan + ' · ' + v.going.length + ' partant' + (v.going.length > 1 ? 's' : '') + '</span>' +
+        (goers ? '<span class="vc-go">' + goers + '</span>' : '') +
+      '</span>' +
+      '<span class="chev">›</span>' +
+    '</button>';
+  }
+
+  function renderHome(g) {
+    var my = me();
+    var isBM = g.id === 'g-bm';
+
+    var sorted = g.verres.slice().sort(function (a, b) {
+      var pa = isPast(a.date) ? 1 : 0, pb = isPast(b.date) ? 1 : 0;
+      if (pa !== pb) return pa - pb;
+      return pa ? (a.date < b.date ? 1 : -1) : (a.date < b.date ? -1 : 1);
+    });
+
+    var verresHtml;
+    if (sorted.length) {
+      verresHtml = '<div class="verre-list">' + sorted.map(function (v, i) { return verreCardHtml(g, v, i); }).join('') + '</div>';
+    } else {
+      var emptyLine = isBM
+        ? 'Aucun verre à l’horizon. Théorème de la soif : tout vendredi admet au moins un apéro. À toi d’en faire la démonstration.'
+        : 'Aucun verre à l’horizon. Crée le premier — l’Histoire retiendra ton nom.';
+      verresHtml = '<div class="card"><p style="margin:0;color:var(--dim)">' + emptyLine + '</p></div>';
+    }
+
+    var rosterHtml = g.members.map(function (m) {
+      var nb = g.verres.reduce(function (n, v) { return n + (v.going.indexOf(m.id) !== -1 ? 1 : 0); }, 0);
+      return '<div class="row">' + avatarHtml(m) +
+        '<span class="nm">' + esc(m.name) + (m.passHash ? '<span class="lock">🔒</span>' : '') + '</span>' +
+        '<span class="stats">' + nb + ' verre' + (nb > 1 ? 's' : '') + '</span>' +
+      '</div>';
+    }).join('');
+
+    var protectHtml = (my && !my.passHash)
+      ? '<span>Ton nom n’est pas protégé — <button class="link-btn" id="protect-btn">ajouter un code</button></span>'
+      : '';
+
+    return '' +
+      '<div class="shell">' +
+        '<div class="appbar rv">' +
+          '<div>' +
+            '<div class="ttl">' + esc(g.name) + '</div>' +
+            '<p class="sub-line">' + esc(g.tagline) + '</p>' +
+          '</div>' +
+          '<span class="spacer"></span>' +
+          '<div class="whoami">' +
+            avatarHtml(my) +
+            '<span><span class="name">' + esc(my.name) + '</span></span>' +
+            '<button class="link-btn" id="switch-btn">changer</button>' +
+          '</div>' +
+          '<span class="stamp">' + esc(g.stamp) + '</span>' +
+        '</div>' +
+
+        '<div class="hlayout">' +
+          '<div class="ha-verres">' +
+            '<section class="block rv" style="--d:.05s;margin-bottom:0">' +
+              '<p class="eyebrow">Les verres</p>' +
+              '<h2>Prochaines tournées</h2>' +
+              '<p class="lede">Un verre = une date. Ouvre-le pour voter l’heure et le coin de Paris.</p>' +
+              verresHtml +
+              '<div class="create-form-holder" style="margin-top:14px">' +
+                '<button class="btn" id="create-toggle">+ Créer un verre</button>' +
+                '<form class="create-form card" id="create-form" hidden style="margin-top:12px">' +
+                  '<div class="duo">' +
+                    '<input class="input" id="verre-title" maxlength="40" placeholder="Ex : Verre de rentrée">' +
+                    '<input class="input" id="verre-date" type="date" required aria-label="Date du verre">' +
+                  '</div>' +
+                  '<p class="error-msg" id="verre-error"></p>' +
+                  '<button class="btn" type="submit">Lancer les votes</button>' +
+                '</form>' +
+              '</div>' +
+            '</section>' +
+          '</div>' +
+
+          '<div class="ha-bande">' +
+            '<div class="panel rv" style="--d:.1s">' +
+              '<p class="eyebrow">La bande</p>' +
+              '<h2>' + g.members.length + '/' + g.maxSeats + ' à bord</h2>' +
+              '<p class="lede">Accès limité — chaque tête compte.</p>' +
+              '<div class="roster">' + rosterHtml + '</div>' +
+            '</div>' +
+            '<div class="side-actions rv" style="--d:.15s">' +
+              protectHtml +
+              '<span>Codes hachés (SHA-256), jamais stockés en clair — sécurité niveau apéro, pas niveau banque : un code simple, jamais un vrai mot de passe.</span>' +
+              '<span>Un autre code ouvre un autre QG · <button class="link-btn" id="logout-btn">verrouiller la porte</button></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function wireHome(g) {
+    var my = me();
+
+    document.getElementById('switch-btn').addEventListener('click', function () {
+      session.memberId = null;
+      saveSession(session);
+      render();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', function () {
+      session = {};
+      saveSession(session);
+      render();
+    });
+
+    document.querySelectorAll('.verre-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        session.verreId = card.getAttribute('data-verre');
+        saveSession(session);
+        render();
+        window.scrollTo(0, 0);
+      });
+    });
+
+    var toggle = document.getElementById('create-toggle');
+    var form = document.getElementById('create-form');
+    toggle.addEventListener('click', function () {
+      form.hidden = !form.hidden;
+      if (!form.hidden) {
+        var dateInput = document.getElementById('verre-date');
+        dateInput.min = todayStr();
+        document.getElementById('verre-title').focus();
+      }
+    });
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var title = document.getElementById('verre-title').value.trim() || 'Apéro';
+      var date = document.getElementById('verre-date').value;
+      var errEl = document.getElementById('verre-error');
+      if (!date) { errEl.textContent = 'Il faut une date — même approximativement sobre.'; return; }
+      var v = {
+        id: 'v' + rid(),
+        title: title,
+        date: date,
+        createdBy: my.id,
+        going: [my.id],
+        slots: [],
+        zones: {},
+        bars: (g.savedBars || []).map(function (sb) {
+          return { id: 'b' + rid(), name: sb.name, addedBy: sb.addedBy || null, votes: [] };
+        })
+      };
+      g.verres.push(v);
+      session.verreId = v.id;
+      saveSession(session);
+      markDirty();
+      render();
+      window.scrollTo(0, 0);
+      toast('« ' + title + ' » est lancé. Aux urnes !');
+    });
+
+    var protectBtn = document.getElementById('protect-btn');
+    if (protectBtn) {
+      protectBtn.addEventListener('click', function () { openProtectModal(my); });
+    }
+  }
+
+  /* ----- verre view ----- */
+
+  function renderParisMap(g, v, my) {
+    var denom = Math.max(1, g.members.length);
+    var SEINE_D = 'M 862 605 C 760 615 700 540 615 515 C 545 493 505 512 470 492 C 430 469 372 418 315 432 C 258 446 245 515 185 552 C 158 568 130 572 100 578';
+    var zonesSvg = ARROND.map(function (a) {
+      var zid = 'z' + a.n;
+      var votes = (v.zones && v.zones[zid]) || [];
+      var mine = my && votes.indexOf(my.id) !== -1;
+      var alpha = votes.length ? Math.min(.65, .2 + .45 * votes.length / denom) : 0;
+      var fill = votes.length ? hexToRgba(g.accent, alpha) : 'var(--ink-2)';
+      return '<g class="zn' + (mine ? ' mine' : '') + '" data-zone="' + zid + '" role="button" tabindex="0" ' +
+        'aria-pressed="' + (mine ? 'true' : 'false') + '" aria-label="' + esc(arrLabel(a)) + ', ' + votes.length + ' votes">' +
+        (votes.length ? '<circle class="halo" cx="' + a.x + '" cy="' + a.y + '" r="54"></circle>' : '') +
+        '<circle class="dot" cx="' + a.x + '" cy="' + a.y + '" r="46" style="fill:' + fill + '"></circle>' +
+        '<text class="num" x="' + a.x + '" y="' + (a.y + (votes.length ? 2 : 9)) + '">' + a.n + '</text>' +
+        (votes.length ? '<text class="cnt" x="' + a.x + '" y="' + (a.y + 24) + '">' + votes.length + '</text>' : '') +
+        '<title>' + esc(arrLabel(a)) + (votes.length ? ' · ' + votes.length + ' vote' + (votes.length > 1 ? 's' : '') : '') + '</title>' +
+      '</g>';
+    }).join('');
+
+    return '' +
+      '<div class="map-card">' +
+        '<svg class="paris" viewBox="10 30 920 700" role="group" aria-label="Carte schématique des 20 arrondissements de Paris">' +
+          '<ellipse class="city-ground" cx="462" cy="392" rx="386" ry="336"></ellipse>' +
+          '<ellipse class="periph" cx="462" cy="392" rx="392" ry="342"></ellipse>' +
+          '<ellipse class="bois" cx="55" cy="480" rx="34" ry="78" transform="rotate(-14 55 480)"><title>Bois de Boulogne</title></ellipse>' +
+          '<ellipse class="bois" cx="874" cy="560" rx="42" ry="58" transform="rotate(12 874 560)"><title>Bois de Vincennes</title></ellipse>' +
+          '<path class="seine-bed" d="' + SEINE_D + '"></path>' +
+          '<path class="seine" d="' + SEINE_D + '"></path>' +
+          '<path class="seine-flow" d="' + SEINE_D + '"></path>' +
+          '<text class="seine-label" x="716" y="628" transform="rotate(9 716 628)">la Seine</text>' +
+          '<g class="landmark-g"><path class="landmark" d="M 222 375 L 214 418 M 222 375 L 230 418 M 211 400 Q 222 392 233 400 M 207 418 Q 222 404 237 418"><title>Tour Eiffel</title></path></g>' +
+          '<g class="landmark-g"><path class="landmark" d="M 576 99 Q 585 85 594 99 M 572 99 L 598 99"><title>Sacré-Cœur</title></path></g>' +
+          '<g class="compass"><path d="M 60 96 L 60 68 M 60 68 L 54 78 M 60 68 L 66 78"></path><text x="60" y="114">N</text></g>' +
+          '<g><rect class="cartouche" x="30" y="676" rx="6" width="252" height="34"></rect><text class="cartouche-text" x="46" y="698">PARIS · 20 ARRONDISSEMENTS</text></g>' +
+          zonesSvg +
+        '</svg>' +
+        '<p class="map-caption" id="map-caption">Clique ton coin de prédilection — plusieurs choix permis.</p>' +
+      '</div>';
+  }
+
+  function renderVerre(g, v) {
+    var my = me();
+    var denom = Math.max(1, g.members.length);
+    var past = isPast(v.date);
+    var creator = memberById(g, v.createdBy);
+    var going = my && v.going.indexOf(my.id) !== -1;
+
+    var topS = topSlotOf(v);
+    var topP = topPlaceOf(v);
+    var leaderHtml;
+    if (topS || topP) {
+      leaderHtml = '<div class="leader rv" style="--d:.1s">' +
+        '<p class="eyebrow">Le plan qui se dessine</p>' +
+        '<p class="plan">' + (topS ? topS.label : 'heure à voter') + ' <span class="dot">·</span> ' + (topP ? esc(topP.label) : 'lieu à voter') + '</p>' +
+        '<p class="sub">' + v.going.length + ' partant' + (v.going.length > 1 ? 's' : '') + ' — les votes peuvent encore tout changer.</p>' +
+      '</div>';
+    } else {
+      leaderHtml = '<div class="leader rv" style="--d:.1s">' +
+        '<p class="eyebrow">Le plan qui se dessine</p>' +
+        '<p class="plan">Rien pour l’instant.</p>' +
+        '<p class="sub">Aucun vote — la carte n’attend que toi.</p>' +
+      '</div>';
+    }
+
+    var sortedSlots = v.slots.slice().sort(function (a, b) { return slotMinutes(a.label) - slotMinutes(b.label); });
+    var slotsHtml = sortedSlots.map(function (s) {
+      var mine = my && s.votes.indexOf(my.id) !== -1;
+      var pct = Math.round(100 * s.votes.length / denom);
+      var by = s.addedBy ? memberById(g, s.addedBy) : null;
+      var voters = s.votes.map(function (id) {
+        var m = memberById(g, id);
+        return m ? avatarHtml(m, 'sm') : '';
+      }).join('');
+      var countLine = s.votes.length
+        ? s.votes.length + ' vote' + (s.votes.length > 1 ? 's' : '')
+        : (my && s.addedBy === my.id ? '0 — clic : retirer' : '0 vote');
+      return '<button class="slot' + (mine ? ' mine' : '') + '" data-slot="' + s.id + '" aria-pressed="' + (mine ? 'true' : 'false') + '"' +
+        (by ? ' title="proposée par ' + esc(by.name) + '"' : '') + '>' +
+        '<div class="t">' + esc(s.label) + '</div>' +
+        '<div class="count">' + countLine + '</div>' +
+        '<div class="voters">' + voters + '</div>' +
+        '<div class="fill" style="width:' + pct + '%"></div>' +
+      '</button>';
+    }).join('');
+
+    var tops = placeCandidates(v).sort(function (a, b) { return b.count - a.count; }).slice(0, 3);
+    var topsHtml = tops.length
+      ? '<div class="zone-tops">' + tops.map(function (t) {
+          return '<span class="zone-top-chip">' + esc(t.label) + ' <b>' + t.count + '</b></span>';
+        }).join('') + '</div>'
+      : '';
+
+    var barsHtml = (v.bars || []).slice().sort(function (a, b) { return b.votes.length - a.votes.length; }).map(function (b) {
+      var mine = my && b.votes.indexOf(my.id) !== -1;
+      var pct = Math.round(100 * b.votes.length / denom);
+      var by = b.addedBy ? memberById(g, b.addedBy) : null;
+      return '<div class="place' + (mine ? ' mine' : '') + '">' +
+        '<div class="info">' +
+          '<span class="pname">' + esc(b.name) + '</span>' +
+          '<div class="meta">' + (by ? 'proposé par ' + esc(by.name) + ' · ' : '') + b.votes.length + ' partant' + (b.votes.length > 1 ? 's' : '') + '</div>' +
+        '</div>' +
+        '<button class="vote-btn' + (mine ? ' on' : '') + '" data-bar="' + b.id + '" aria-pressed="' + (mine ? 'true' : 'false') + '">' + (mine ? 'Partant ✓' : 'Partant ?') + '</button>' +
+        '<div class="fill" style="width:' + pct + '%"></div>' +
+      '</div>';
+    }).join('');
+
+    var deleteHtml = (my && v.createdBy === my.id)
+      ? '<span>Ce verre est à toi — <button class="link-btn" id="delete-verre">le supprimer</button></span>'
+      : '';
+
+    var goAvatars = v.going.map(function (id) {
+      var m = memberById(g, id);
+      return m ? avatarHtml(m, 'sm') : '';
+    }).join('');
+
+    return '' +
+      '<div class="shell">' +
+        '<div class="appbar rv">' +
+          '<button class="link-btn" id="back-btn">← Les tournées</button>' +
+          '<div>' +
+            '<div class="ttl">' + esc(v.title) + (past ? '<span class="tag-past">c’est passé</span>' : '') + '</div>' +
+            '<p class="sub-line">' + esc(fmtDateLong(v.date)) + (creator ? ' · lancée par ' + esc(creator.name) : '') + '</p>' +
+          '</div>' +
+          '<span class="spacer"></span>' +
+          '<div class="whoami">' + avatarHtml(my) + '<span class="name">' + esc(my.name) + '</span></div>' +
+          '<span class="stamp">' + esc(g.stamp) + '</span>' +
+        '</div>' +
+
+        '<div class="vlayout">' +
+          '<div class="va-info">' +
+            '<div class="panel rv" style="--d:.05s">' +
+              '<p class="eyebrow">Présence</p>' +
+              '<button class="btn' + (going ? '' : ' btn-ghost') + '" id="going-btn" aria-pressed="' + (going ? 'true' : 'false') + '" style="width:100%;margin:8px 0 12px">' + (going ? 'J’y serai ✓' : 'J’y serai ?') + '</button>' +
+              '<div class="go-row" style="margin:0">' +
+                '<span class="go-avatars">' + goAvatars + '</span>' +
+                '<span class="go-count">' + v.going.length + ' lève' + (v.going.length > 1 ? 'nt' : '') + ' le coude</span>' +
+              '</div>' +
+            '</div>' +
+
+            leaderHtml +
+
+            '<div class="panel rv" style="--d:.15s">' +
+              '<p class="eyebrow">L’heure</p>' +
+              '<p class="lede">Propose une heure, vote pour toutes celles qui te vont.</p>' +
+              (slotsHtml
+                ? '<div class="slot-grid">' + slotsHtml + '</div>'
+                : '<p class="hint" style="margin:0 0 4px">Aucune heure proposée — dégaine la première.</p>') +
+              '<form class="add-form" id="add-hour-form">' +
+                '<div class="row">' +
+                  '<input class="input" id="hour-input" type="time" step="900" aria-label="Heure à proposer">' +
+                  '<button class="btn btn-ghost" type="submit">Proposer cette heure</button>' +
+                '</div>' +
+                '<p class="error-msg" id="hour-error" style="margin-top:6px"></p>' +
+              '</form>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="va-map rv" style="--d:.1s">' +
+            renderParisMap(g, v, my) +
+            topsHtml +
+          '</div>' +
+
+          '<div class="va-bars">' +
+            '<div class="panel rv" style="--d:.15s">' +
+              '<p class="eyebrow">Le rade</p>' +
+              '<p class="lede">Un bar précis ? Propose, la bande tranche.</p>' +
+              (barsHtml ? '<div class="place-list">' + barsHtml + '</div>' : '<p class="hint" style="margin:0 0 4px">Aucun bar proposé — ouvre le bal.</p>') +
+              '<form class="add-form" id="add-bar-form">' +
+                '<div class="row">' +
+                  '<input class="input" id="bar-name" maxlength="48" placeholder="Ex : Le Perchoir, Chez Prune…" aria-label="Nom du bar à proposer">' +
+                  '<button class="btn btn-ghost" type="submit">Proposer</button>' +
+                '</div>' +
+                '<p class="error-msg" id="bar-error" style="margin-top:6px"></p>' +
+              '</form>' +
+            '</div>' +
+            '<div class="side-actions rv" style="--d:.2s">' +
+              deleteHtml +
+              '<span>Fait entre amis · <button class="link-btn" id="logout-btn">verrouiller la porte</button></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function wireVerre(g, v) {
+    var my = me();
+    var caption = function () { return document.getElementById('map-caption'); };
+
+    document.getElementById('back-btn').addEventListener('click', function () {
+      session.verreId = null;
+      saveSession(session);
+      render();
+      window.scrollTo(0, 0);
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', function () {
+      session = {};
+      saveSession(session);
+      render();
+    });
+
+    document.getElementById('going-btn').addEventListener('click', function () {
+      var i = v.going.indexOf(my.id);
+      if (i === -1) v.going.push(my.id); else v.going.splice(i, 1);
+      markDirty();
+      render();
+    });
+
+    document.querySelectorAll('.slot').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var s = v.slots.find(function (x) { return x.id === btn.getAttribute('data-slot'); });
+        if (!s) return;
+        var i = s.votes.indexOf(my.id);
+        if (i === -1) {
+          s.votes.push(my.id);
+        } else {
+          s.votes.splice(i, 1);
+          if (s.votes.length === 0 && s.addedBy === my.id) {
+            v.slots = v.slots.filter(function (x) { return x.id !== s.id; });
+            toast('Heure retirée.');
+          }
+        }
+        markDirty();
+        render();
+      });
+    });
+
+    document.getElementById('add-hour-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = document.getElementById('hour-input');
+      var errEl = document.getElementById('hour-error');
+      var val = input.value;
+      if (!val) { errEl.textContent = 'Choisis une heure d’abord.'; return; }
+      var label = val.replace(':', 'h');
+      var dup = v.slots.some(function (s) { return s.label === label; });
+      if (dup) { errEl.textContent = 'Déjà proposée — vote pour elle plutôt.'; return; }
+      v.slots.push({ id: 'h' + rid(), label: label, addedBy: my.id, votes: [my.id] });
+      markDirty();
+      render();
+      toast(label + ' est sur la table.');
+    });
+
+    var toggleZone = function (zid) {
+      if (!v.zones) v.zones = {};
+      var arr = v.zones[zid] || (v.zones[zid] = []);
+      var i = arr.indexOf(my.id);
+      if (i === -1) arr.push(my.id); else arr.splice(i, 1);
+      if (arr.length === 0) delete v.zones[zid];
+      markDirty();
+      render();
+    };
+
+    document.querySelectorAll('.zn').forEach(function (el) {
+      var zid = el.getAttribute('data-zone');
+      var a = arrById(zid);
+      el.addEventListener('click', function () { toggleZone(zid); });
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          toggleZone(zid);
+        }
+      });
+      var showCaption = function () {
+        var votes = (v.zones && v.zones[zid]) || [];
+        var names = votes.map(function (id) {
+          var m = memberById(g, id);
+          return m ? m.name : '';
+        }).filter(Boolean).join(', ');
+        caption().textContent = arrLabel(a) + (votes.length ? ' · ' + votes.length + ' vote' + (votes.length > 1 ? 's' : '') + (names ? ' (' + names + ')' : '') : ' · aucun vote');
+      };
+      el.addEventListener('mouseenter', showCaption);
+      el.addEventListener('focus', showCaption);
+    });
+
+    document.querySelectorAll('[data-bar]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var b = v.bars.find(function (x) { return x.id === btn.getAttribute('data-bar'); });
+        if (!b) return;
+        var i = b.votes.indexOf(my.id);
+        if (i === -1) b.votes.push(my.id); else b.votes.splice(i, 1);
+        markDirty();
+        render();
+      });
+    });
+
+    document.getElementById('add-bar-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = document.getElementById('bar-name');
+      var name = input.value.trim();
+      var errEl = document.getElementById('bar-error');
+      if (name.length < 2) { errEl.textContent = 'Donne au moins un vrai nom de bar.'; return; }
+      var dup = (v.bars || []).some(function (b) { return b.name.toLowerCase() === name.toLowerCase(); });
+      if (dup) { errEl.textContent = 'Déjà proposé — vote pour lui plutôt.'; return; }
+      if (!v.bars) v.bars = [];
+      v.bars.push({ id: 'b' + rid(), name: name, addedBy: my.id, votes: [my.id] });
+      if (!g.savedBars) g.savedBars = [];
+      if (!g.savedBars.some(function (sb) { return sb.name.toLowerCase() === name.toLowerCase(); })) {
+        g.savedBars.push({ name: name, addedBy: my.id });
+      }
+      markDirty();
+      render();
+      toast('« ' + name + ' » est sur la table.');
+    });
+
+    var delBtn = document.getElementById('delete-verre');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        if (delBtn.getAttribute('data-armed') !== '1') {
+          delBtn.setAttribute('data-armed', '1');
+          delBtn.textContent = 'sûr ? clique encore';
+          setTimeout(function () {
+            if (delBtn.isConnected) {
+              delBtn.removeAttribute('data-armed');
+              delBtn.textContent = 'le supprimer';
+            }
+          }, 3500);
+          return;
+        }
+        g.verres = g.verres.filter(function (x) { return x.id !== v.id; });
+        session.verreId = null;
+        saveSession(session);
+        markDirty();
+        render();
+        toast('Tournée annulée. Ça arrive aux meilleurs.');
+      });
+    }
+  }
+
+  function openProtectModal(m) {
+    var root = document.getElementById('modal-root');
+    root.innerHTML = '' +
+      '<div class="modal-overlay" id="modal-overlay">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+          '<h3 id="modal-title">Protéger « ' + esc(m.name) + ' »</h3>' +
+          '<p class="sub">Un code te sera demandé pour reprendre ce nom.</p>' +
+          '<form id="modal-form">' +
+            '<input class="input" id="modal-pass" type="password" maxlength="64" placeholder="Un petit code simple…" autocomplete="new-password">' +
+            '<div class="warnbox"><strong>Simple et inédit.</strong> Jamais un mot de passe que tu utilises ailleurs — ici c’est un site d’apéro, pas ta banque.</div>' +
+            '<p class="error-msg" id="modal-error"></p>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn btn-ghost" id="modal-cancel">Annuler</button>' +
+              '<button type="submit" class="btn">Protéger</button>' +
+            '</div>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+
+    var close = function () { root.innerHTML = ''; };
+    document.getElementById('modal-cancel').addEventListener('click', close);
+    document.getElementById('modal-overlay').addEventListener('click', function (ev) {
+      if (ev.target === ev.currentTarget) close();
+    });
+    document.getElementById('modal-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pass = document.getElementById('modal-pass').value;
+      if (pass.length < 3) {
+        document.getElementById('modal-error').textContent = 'Trois caractères minimum, quand même.';
+        return;
+      }
+      sha256(m.salt + ':' + pass).then(function (h) {
+        m.passHash = h;
+        markDirty();
+        close();
+        render();
+        toast('Ton nom est protégé.');
+      });
+    });
+    document.getElementById('modal-pass').focus();
+  }
+
+  /* ---------- boot ---------- */
+
+  if (!window.crypto || !window.crypto.subtle) {
+    app.innerHTML = '<div class="wrap"><div class="card">Ce navigateur ne permet pas de vérifier les codes (crypto indisponible). Ouvre le site en HTTPS.</div></div>';
+  } else {
+    render();
+  }
+})();
+</script>
